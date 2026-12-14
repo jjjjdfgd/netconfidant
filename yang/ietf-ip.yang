@@ -1,0 +1,67 @@
+module ietf-ip {
+  yang-version 1.1;
+  namespace "urn:ietf:params:xml:ns:yang:ietf-ip";
+  prefix ip;
+
+  import ietf-interfaces {
+    prefix if;
+  }
+  import ietf-inet-types {
+    prefix inet;
+  }
+
+  organization
+    "IETF NETMOD (Network Modeling) Working Group";
+  description
+    "This module contains a collection of YANG definitions for
+     configuring IP implementations (RFC 8344 - excerpted core nodes
+     used by NetConfidant for Loopback IPv4 provisioning).";
+
+  revision 2018-02-22 {
+    description
+      "RFC 8344: A YANG Data Model for IP Management.";
+  }
+
+  augment "/if:interfaces/if:interface" {
+    description
+      "IP parameters on interfaces.";
+
+    container ipv4 {
+      presence "Enables IPv4 unless the 'enabled' leaf is set to false.";
+      description
+        "Parameters for the IPv4 address family.";
+
+      leaf enabled {
+        type boolean;
+        default "true";
+        description
+          "Controls whether IPv4 is enabled or disabled on this interface.";
+      }
+
+      list address {
+        key "ip";
+        description
+          "The list of configured IPv4 addresses on the interface.";
+
+        leaf ip {
+          type inet:ipv4-address-no-zone;
+          description
+            "The IPv4 address on the interface.";
+        }
+
+        choice subnet {
+          description
+            "The subnet can be specified as a prefix-length or netmask.";
+          leaf prefix-length {
+            type uint8 {
+              range "0..32";
+            }
+          }
+          leaf netmask {
+            type yang:dotted-quad;
+          }
+        }
+      }
+    }
+  }
+}

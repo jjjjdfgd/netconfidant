@@ -1,0 +1,65 @@
+module ietf-interfaces {
+  yang-version 1.1;
+  namespace "urn:ietf:params:xml:ns:yang:ietf-interfaces";
+  prefix if;
+
+  import ietf-yang-types {
+    prefix yang;
+  }
+
+  organization
+    "IETF NETMOD (Network Modeling) Working Group";
+  description
+    "This module contains a collection of YANG definitions for
+     managing network interfaces (RFC 8343 - excerpted core nodes
+     used by NetConfidant for L1 SE interface automation).";
+
+  revision 2018-02-20 {
+    description
+      "RFC 8343: A YANG Data Model for Interface Management.";
+  }
+
+  identity interface-type {
+    description
+      "Base identity from which specific interface types are derived.";
+  }
+
+  container interfaces {
+    description
+      "Interface parameters.";
+
+    list interface {
+      key "name";
+      description
+        "The list of interfaces on the device.";
+
+      leaf name {
+        type string;
+        description
+          "The name of the interface (e.g., GigabitEthernet1, Loopback100).";
+      }
+
+      leaf description {
+        type string;
+        description
+          "A textual description of the interface.";
+      }
+
+      leaf type {
+        type identityref {
+          base interface-type;
+        }
+        mandatory true;
+        description
+          "The type of the interface (e.g., ianaift:ethernetCsmacd, ianaift:softwareLoopback).";
+      }
+
+      leaf enabled {
+        type boolean;
+        default "true";
+        description
+          "This leaf contains the configured, desired state of the interface.";
+      }
+    }
+  }
+}

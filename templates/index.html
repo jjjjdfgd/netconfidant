@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NetConfidant — L1 SE NETCONF &amp; YANG Self-Service</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <h1>🤖 NetConfidant</h1>
+        <p class="subtitle">L1 Support Engineer Self-Service Portal • YANG + NETCONF + Webex Teams</p>
+      </div>
+      <span class="badge">Project Activity 5 • DEVASC</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>L1 Change Request (3 Guardrailed <code>running-config</code> Updates)</h2>
+      {% if error %}
+      <div class="alert alert-error"><strong>Validation / Execution Error:</strong> {{ error }}</div>
+      {% endif %}
+
+      <form method="POST" class="grid-form">
+        <div class="field">
+          <label for="mode">Execution Mode</label>
+          <select id="mode" name="mode">
+            <option value="sim" {% if selected_mode == 'sim' %}selected{% endif %}>Simulator Mode (Built-in YANG/NETCONF Datastore)</option>
+            <option value="live" {% if selected_mode == 'live' %}selected{% endif %}>Live Mode (IOS XE via ncclient + Webex API)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="ticket_id">Customer Ticket ID</label>
+          <input id="ticket_id" name="ticket_id" type="text" value="{{ form.ticket_id }}" required />
+        </div>
+
+        <div class="field">
+          <label for="engineer_name">L1 Support Engineer</label>
+          <input id="engineer_name" name="engineer_name" type="text" value="{{ form.engineer_name }}" required />
+        </div>
+
+        <div class="field">
+          <label for="primary_interface">Change #1 Target Interface</label>
+          <input id="primary_interface" name="primary_interface" type="text" value="{{ form.primary_interface }}" required />
+        </div>
+
+        <div class="field full-span">
+          <label for="new_description">Change #1: New Interface Description (<code>/interfaces/interface/description</code>)</label>
+          <input id="new_description" name="new_description" type="text" value="{{ form.new_description }}" required />
+        </div>
+
+        <div class="field">
+          <label for="loopback_interface">Change #2 &amp; #3 Loopback Interface</label>
+          <input id="loopback_interface" name="loopback_interface" type="text" value="{{ form.loopback_interface }}" required />
+        </div>
+
+        <div class="field">
+          <label for="loopback_ip">Change #2: Loopback IPv4 Address (<code>ietf-ip:ipv4</code>)</label>
+          <input id="loopback_ip" name="loopback_ip" type="text" value="{{ form.loopback_ip }}" required />
+        </div>
+
+        <div class="field">
+          <label for="loopback_netmask">Change #2: Subnet Mask</label>
+          <input id="loopback_netmask" name="loopback_netmask" type="text" value="{{ form.loopback_netmask }}" required />
+        </div>
+
+        <div class="field">
+          <label for="loopback_enabled">Change #3: Admin State (<code>/interfaces/interface/enabled</code>)</label>
+          <select id="loopback_enabled" name="loopback_enabled">
+            <option value="true" {% if form.loopback_enabled %}selected{% endif %}>true (no shutdown)</option>
+            <option value="false" {% if not form.loopback_enabled %}selected{% endif %}>false (shutdown)</option>
+          </select>
+        </div>
+
+        <div class="actions full-span">
+          <button type="submit" class="btn-primary">▶ Execute 5-Step NETCONF Automation</button>
+        </div>
+      </form>
+    </section>
+
+    {% if result %}
+    <section class="card">
+      <h2>Step 3: Verification Summary ({{ result.mode.upper() }} • {{ result.device_host }})</h2>
+      <div class="verif-grid">
+        {% for v in result.verifications %}
+        <div class="verif-item {{ 'pass' if v.passed else 'fail' }}">
+          <div class="verif-title">{{ '✅ PASS' if v.passed else '❌ FAIL' }} — {{ v.name }}</div>
+          <div class="verif-meta"><code>{{ v.yang_path }}</code></div>
+          <div><strong>Expected:</strong> <code>{{ v.expected }}</code></div>
+          <div><strong>Actual:</strong> <code>{{ v.actual }}</code></div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="card two-col">
+      <div>
+        <h3>Step 1: <code>running-config</code> BEFORE</h3>
+        <pre class="code-box">{{ result.before_xml }}</pre>
+      </div>
+      <div>
+        <h3>Step 4: <code>running-config</code> AFTER</h3>
+        <pre class="code-box">{{ result.after_xml }}</pre>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>Step 4b: Unified XML Diff</h3>
+      <pre class="code-box diff-box">{{ result.unified_diff }}</pre>
+    </section>
+
+    <section class="card">
+      <h3>Step 5: Webex SE Teams Notification ({{ result.webex_result.room_name }})</h3>
+      <p class="subtitle">HTTP {{ result.webex_result.status_code }} • Message ID: <code>{{ result.webex_result.message_id }}</code></p>
+      <pre class="code-box webex-box">{{ result.webex_result.markdown_message }}</pre>
+    </section>
+    {% endif %}
+  </main>
+</body>
+</html>

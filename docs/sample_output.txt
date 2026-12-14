@@ -1,0 +1,162 @@
+﻿========================================================================
+NetConfidant Automation Report | Mode: SIM | Device: sandbox-iosxe-latest-1.cisco.com
+========================================================================
+
+--- STEP 1: RUNNING-CONFIG BEFORE CHANGES (ietf-interfaces) ---
+<data xmlns="urn:ietf:params:xml:ns:netconf:base:1.0">
+  <interfaces xmlns="urn:ietf:params:xml:ns:yang:ietf-interfaces" xmlns:ianaift="urn:ietf:params:xml:ns:yang:iana-if-type">
+    <interface>
+      <name>GigabitEthernet1</name>
+      <description>DEFAULT - Management / Customer Uplink</description>
+      <type>ianaift:ethernetCsmacd</type>
+      <enabled>true</enabled>
+      <ipv4 xmlns="urn:ietf:params:xml:ns:yang:ietf-ip">
+        <address>
+          <ip>10.10.20.48</ip>
+          <netmask>255.255.255.0</netmask>
+        </address>
+      </ipv4>
+    </interface>
+    <interface>
+      <name>GigabitEthernet2</name>
+      <description>UNUSED - Spare Port</description>
+      <type>ianaift:ethernetCsmacd</type>
+      <enabled>false</enabled>
+    </interface>
+    <interface>
+      <name>Loopback100</name>
+      <description>Legacy Monitoring Loopback</description>
+      <type>ianaift:softwareLoopback</type>
+      <enabled>false</enabled>
+      <ipv4 xmlns="urn:ietf:params:xml:ns:yang:ietf-ip">
+        <address>
+          <ip>10.99.99.1</ip>
+          <netmask>255.255.255.255</netmask>
+        </address>
+      </ipv4>
+    </interface>
+  </interfaces>
+</data>
+
+
+--- STEP 2: 3 YANG-MODELED NETCONF <edit-config> PAYLOADS ---
+
+[1] Change 1: Update GigabitEthernet1 Description (/if:interfaces/if:interface[name='GigabitEthernet1']/if:description)
+<config xmlns="urn:ietf:params:xml:ns:netconf:base:1.0">
+  <interfaces xmlns="urn:ietf:params:xml:ns:yang:ietf-interfaces">
+    <interface>
+      <name>GigabitEthernet1</name>
+      <description>L1-AUTO [TKT-2026-1042] Customer Uplink - ACME Corp</description>
+    </interface>
+  </interfaces>
+</config>
+RPC Reply: <rpc-reply xmlns="urn:ietf:params:xml:ns:netconf:base:1.0"><ok/></rpc-reply>
+
+[2] Change 2: Configure Loopback100 IPv4 Address (/if:interfaces/if:interface[name='Loopback100']/ip:ipv4/ip:address)
+<config xmlns="urn:ietf:params:xml:ns:netconf:base:1.0">
+  <interfaces xmlns="urn:ietf:params:xml:ns:yang:ietf-interfaces" xmlns:ianaift="urn:ietf:params:xml:ns:yang:iana-if-type">
+    <interface>
+      <name>Loopback100</name>
+      <type>ianaift:softwareLoopback</type>
+      <ipv4 xmlns="urn:ietf:params:xml:ns:yang:ietf-ip">
+        <address>
+          <ip>10.100.100.1</ip>
+          <netmask>255.255.255.255</netmask>
+        </address>
+      </ipv4>
+    </interface>
+  </interfaces>
+</config>
+RPC Reply: <rpc-reply xmlns="urn:ietf:params:xml:ns:netconf:base:1.0"><ok/></rpc-reply>
+
+[3] Change 3: Set Loopback100 Admin State (enabled) (/if:interfaces/if:interface[name='Loopback100']/if:enabled)
+<config xmlns="urn:ietf:params:xml:ns:netconf:base:1.0">
+  <interfaces xmlns="urn:ietf:params:xml:ns:yang:ietf-interfaces">
+    <interface>
+      <name>Loopback100</name>
+      <enabled>true</enabled>
+    </interface>
+  </interfaces>
+</config>
+RPC Reply: <rpc-reply xmlns="urn:ietf:params:xml:ns:netconf:base:1.0"><ok/></rpc-reply>
+
+--- STEP 3: CHANGE VERIFICATION ---
+[PASS] GigabitEthernet1 Description: expected='L1-AUTO [TKT-2026-1042] Customer Uplink - ACME Corp' | actual='L1-AUTO [TKT-2026-1042] Customer Uplink - ACME Corp'
+[PASS] Loopback100 IPv4 Address: expected='10.100.100.1/255.255.255.255' | actual='10.100.100.1/255.255.255.255'
+[PASS] Loopback100 Admin State: expected='true' | actual='true'
+
+--- STEP 4: RUNNING-CONFIG AFTER CHANGES ---
+<data xmlns="urn:ietf:params:xml:ns:netconf:base:1.0">
+  <interfaces xmlns="urn:ietf:params:xml:ns:yang:ietf-interfaces" xmlns:ianaift="urn:ietf:params:xml:ns:yang:iana-if-type">
+    <interface>
+      <name>GigabitEthernet1</name>
+      <description>L1-AUTO [TKT-2026-1042] Customer Uplink - ACME Corp</description>
+      <type>ianaift:ethernetCsmacd</type>
+      <enabled>true</enabled>
+      <ipv4 xmlns="urn:ietf:params:xml:ns:yang:ietf-ip">
+        <address>
+          <ip>10.10.20.48</ip>
+          <netmask>255.255.255.0</netmask>
+        </address>
+      </ipv4>
+    </interface>
+    <interface>
+      <name>GigabitEthernet2</name>
+      <description>UNUSED - Spare Port</description>
+      <type>ianaift:ethernetCsmacd</type>
+      <enabled>false</enabled>
+    </interface>
+    <interface>
+      <name>Loopback100</name>
+      <description>Legacy Monitoring Loopback</description>
+      <type>ianaift:softwareLoopback</type>
+      <enabled>true</enabled>
+      <ipv4 xmlns="urn:ietf:params:xml:ns:yang:ietf-ip">
+        <address><ip>10.100.100.1</ip><netmask>255.255.255.255</netmask></address></ipv4>
+    </interface>
+  </interfaces>
+</data>
+
+
+--- UNIFIED DIFF (BEFORE vs AFTER) ---
+--- running-config (BEFORE)
++++ running-config (AFTER)
+@@ -2,7 +2,7 @@
+   <interfaces xmlns="urn:ietf:params:xml:ns:yang:ietf-interfaces" xmlns:ianaift="urn:ietf:params:xml:ns:yang:iana-if-type">
+     <interface>
+       <name>GigabitEthernet1</name>
+-      <description>DEFAULT - Management / Customer Uplink</description>
++      <description>L1-AUTO [TKT-2026-1042] Customer Uplink - ACME Corp</description>
+       <type>ianaift:ethernetCsmacd</type>
+       <enabled>true</enabled>
+       <ipv4 xmlns="urn:ietf:params:xml:ns:yang:ietf-ip">
+@@ -22,13 +22,9 @@
+       <name>Loopback100</name>
+       <description>Legacy Monitoring Loopback</description>
+       <type>ianaift:softwareLoopback</type>
+-      <enabled>false</enabled>
++      <enabled>true</enabled>
+       <ipv4 xmlns="urn:ietf:params:xml:ns:yang:ietf-ip">
+-        <address>
+-          <ip>10.99.99.1</ip>
+-          <netmask>255.255.255.255</netmask>
+-        </address>
+-      </ipv4>
++        <address><ip>10.100.100.1</ip><netmask>255.255.255.255</netmask></address></ipv4>
+     </interface>
+   </interfaces>
+ </data>
+
+--- STEP 5: WEBEX SE TEAMS NOTIFICATION ---
+Room: SE Operations - L1 & L2 Support | Status: HTTP 200 | ID: sim-msg-2026-netconfidant-001
+### 🤖 NetConfidant Automated Change Notice — ✅ VERIFIED
+**Ticket:** `TKT-2026-1042` | **L1 Engineer:** L1-SE Golpe | **Device:** `sandbox-iosxe-latest-1.cisco.com`
+**Timestamp:** 2026-12-14 13:35:36 UTC
+
+**3 YANG/NETCONF `running-config` Updates Applied:**
+1. **Interface Description (`GigabitEthernet1`):** `L1-AUTO [TKT-2026-1042] Customer Uplink - ACME Corp`
+2. **Loopback IPv4 (`Loopback100`):** `10.100.100.1 / 255.255.255.255`
+3. **Admin State (`Loopback100`):** `enabled (no shutdown)`
+
+_No L2 escalation required — verified via NETCONF `<get-config source="running"/>`._
+========================================================================
