@@ -2,10 +2,10 @@
 
 **Total Runtime:** ~8–9 minutes  
 **Team Speakers:**  
-- **Talento** (Scrum Leader, DevOps & Webex Integration Lead)  
-- **Golpe** (YANG Data Modeling & NETCONF Automation Lead)  
-- **Lim, Phoenix** (L1 Self-Service Web UI & UX Developer — Live Demo Driver)  
-- **Suarez** (QA Automation Lead & Reflection)  
+- **Jhobert (Talento)** — Scrum Leader, DevOps & Webex Integration Lead  
+- **Phoenix (Lim)** — YANG Data Modeling & Architecture  
+- **Linus** — NETCONF Automation & Live Demo Driver  
+- **Alec (Suarez)** — QA Automation Lead & Reflection  
 
 ---
 
@@ -23,14 +23,14 @@
 
 ---
 
-## Part 1: Intro, Business Problem & DevOps Strategy — **TALENTO** (~1:30)
+## Part 1: Intro, Business Problem & DevOps Strategy — **JHOBERT** (~1:30)
 
 `[SCREEN: Slide 1 — Title Slide]`  
-**Talento:**  
-"Good day! We are presenting **NetConfidant** for Project Activity 5: Network Programmability and Automation. I'm **Talento**, Scrum Leader and Webex Integration Lead, joined by **Golpe** (YANG & NETCONF Lead), **Phoenix Lim** (Web UI & Demo Lead), and **Suarez** (QA & Documentation Lead)."
+**Jhobert:**  
+"Good day! We are presenting **NetConfidant** for Project Activity 5: Network Programmability and Automation. I'm **Jhobert**, Scrum Leader and Webex Integration Lead, joined by **Phoenix**, **Linus**, and **Alec**."
 
 `[SCREEN: Slide 2 — The Problem & Operational Objective]`  
-**Talento:**  
+**Jhobert:**  
 "In our company scenario, Level 1 Support Engineers receive daily customer calls requiring simple router changes—like updating an interface description or activating a loopback. Because L1 SEs don't have CLI management access, they have to escalate every ticket to L2 engineers, slowing down response times.
 
 Using a DevOps approach, we built **NetConfidant**: a guardrailed Python Web Portal and CLI that automates all **five operational objectives**:
@@ -42,18 +42,18 @@ Using a DevOps approach, we built **NetConfidant**: a guardrailed Python Web Por
 
 ---
 
-## Part 2: YANG Models & The 3 Config Changes — **GOLPE** (~1:45)
+## Part 2: YANG Models & The 3 Config Changes — **PHOENIX** (~1:45)
 
 `[SCREEN: Slide 3 — YANG Data Modeling]`  
-**Golpe:**  
-"Thanks, Talento. For data modeling, we used two standard, vendor-neutral IETF YANG modules:
+**Phoenix:**  
+"Thanks, Jhobert. For data modeling, we used two standard, vendor-neutral IETF YANG modules:
 - **`ietf-interfaces` (RFC 8343)** for interface `name`, `description`, `type`, and `enabled` state.
 - **`ietf-ip` (RFC 8344)**, which augments `ietf-interfaces` to model IPv4 `ip` and `netmask` leaves.
 
 Using standard IETF YANG instead of raw CLI commands makes our automation schema-validated and portable across Cisco IOS XE devices."
 
 `[SCREEN: Slide 4 — The 3 running-config Changes]`  
-**Golpe:**  
+**Phoenix:**  
 "We chose three practical, low-risk changes that solve the top L1-to-L2 escalations:
 1. **Update `GigabitEthernet1` Description** (`/if:interfaces/if:interface[name='GigabitEthernet1']/if:description`) so customer ticket IDs are documented on the uplink.
 2. **Provision `Loopback100` IPv4 Address & Netmask** (`/if:interfaces/if:interface[name='Loopback100']/ip:ipv4/ip:address`) for customer SLA monitoring.
@@ -61,21 +61,21 @@ Using standard IETF YANG instead of raw CLI commands makes our automation schema
 
 ---
 
-## Part 3: Code Walkthrough & Step-by-Step Live Demo — **PHOENIX LIM** (~3:30)
+## Part 3: Code Walkthrough & Step-by-Step Live Demo — **LINUS** (~3:30)
 
 `[SCREEN: Slide 5 — Application Code & Architecture, then switch to VS Code]`  
-**Phoenix:**  
-"Thanks, Golpe. Let's quickly look at how the code is structured before running the demo:
+**Linus:**  
+"Thanks, Phoenix. Let's quickly look at how the code is structured before running the demo:
 - In **`netconfidant/yang_builder.py`**, `ChangeRequest.validate()` checks the ticket ID, interface name, and IPv4 address/netmask using Python's `ipaddress` module before building any XML.
 - In **`netconfidant/netconf_client.py`**, we have a dual-mode driver: `LiveNetconfClient` uses `ncclient` over SSH port 830 for Cisco IOS XE, and `SimulatedNetconfClient` mirrors the exact same interface for safe offline testing.
 - In **`netconfidant/workflow.py`**, `run_automation_workflow()` executes all 5 steps in order and builds the unified diff.
 - In **`netconfidant/webex_notifier.py`**, `send_webex_notification()` formats the Markdown summary and sends an HTTPS `POST` to `https://webexapis.com/v1/messages`."
 
 `[SCREEN: Switch to Browser at http://127.0.0.1:5050]`  
-**Phoenix:**  
+**Linus:**  
 "Now let's run the live demo on the **NetConfidant L1 Self-Service Portal**.
 1. First, look at the **Execution Mode** dropdown at the top-left. *(Select `Simulator Mode` — or `Live Mode` if connected to your router + Webex).*
-2. Next, I'll fill in the **Customer Ticket ID** (`TKT-2026-1042`) and **L1 Support Engineer** (`L1-SE Phoenix`).
+2. Next, I'll fill in the **Customer Ticket ID** (`TKT-2026-1042`) and **L1 Support Engineer** (`L1-SE Linus`).
 3. Below that are our **3 guardrailed changes**:
    - **Change #1 Target Interface:** `GigabitEthernet1` with **New Interface Description:** `L1-AUTO [TKT-2026-1042] Customer Uplink - ACME Corp`
    - **Change #2 Loopback Interface:** `Loopback100` with **IPv4 Address:** `10.100.100.1` and **Subnet Mask:** `255.255.255.255`
@@ -85,7 +85,7 @@ Using standard IETF YANG instead of raw CLI commands makes our automation schema
 `[ACTION: Click "▶ Execute 5-Step NETCONF Automation" and wait ~1 second for results to render]`  
 `[SCREEN: Scroll slowly through each result card as you speak]`  
 
-**Phoenix:**  
+**Linus:**  
 "Let's verify every single output on screen:
 - **First, Step 3 — Verification Summary:** All 3 cards show **`✅ PASS`**, confirming that the expected YANG paths and values match the actual state read back from the device.
 - **Second, Step 1 vs. Step 4 (`running-config` BEFORE vs. AFTER):** On the left, `GigabitEthernet1` had `DEFAULT - Management / Customer Uplink`, and `Loopback100` was `enabled: false` with IP `10.99.99.1`. On the right, `GigabitEthernet1` has our new ticket description, and `Loopback100` is `enabled: true` with `10.100.100.1`.
@@ -93,16 +93,16 @@ Using standard IETF YANG instead of raw CLI commands makes our automation schema
 - **Fourth, Step 5 — Webex SE Teams Notification:** Shows `HTTP 200` and the exact Markdown message posted to the `SE Operations - L1 & L2 Support` room."
 
 `[OPTIONAL — IF USING LIVE WEBEX: Switch screen to the Webex Teams desktop/web app]`  
-**Phoenix:**  
+**Linus:**  
 "And if we switch over to the **Webex Teams** app right here, we can see the real-time notification arrived in our L1 & L2 SE room with the `✅ VERIFIED` status, ticket ID, timestamp, and all 3 applied changes—no L2 escalation needed."
 
 ---
 
-## Part 4: Testing, Webex Details & Team Reflection — **SUAREZ** (~1:45)
+## Part 4: Testing, Webex Details & Team Reflection — **ALEC** (~1:45)
 
 `[SCREEN: Slide 7 — Challenges, Solutions & Lessons Learned]`  
-**Suarez:**  
-"Thanks, Phoenix. From the QA and DevOps perspective, we backed every module with automated `pytest` tests in `tests/`—covering YANG input validation, XML namespace parsing, `ncclient` and simulator parity, the Webex REST API payload, and the Flask dashboard—all enforced automatically by GitHub Actions CI.
+**Alec:**  
+"Thanks, Linus. From the QA and DevOps perspective, we backed every module with automated `pytest` tests in `tests/`—covering YANG input validation, XML namespace parsing, `ncclient` and simulator parity, the Webex REST API payload, and the Flask dashboard—all enforced automatically by GitHub Actions CI.
 
 To wrap up with our **reflection points**:
 - **Technical Challenge:** Merging `ietf-interfaces` and `ietf-ip` XML namespaces without breaking XPath queries when reading back `<get-config>`. We solved this using explicit `lxml` namespace maps and `local-name()` XPath queries.
